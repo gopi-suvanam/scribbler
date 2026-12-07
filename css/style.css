@@ -1036,8 +1036,12 @@ height: auto;
   bottom: 24px;
   right: 24px;
   z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
 }
 
+/* Toggle button: hidden by default (chat is open), shown only when minimized */
 .chat-btn {
   background: var(--primary);
   color: var(--font-color);
@@ -1046,12 +1050,17 @@ height: auto;
   width: 64px;
   height: 64px;
   cursor: pointer;
-  display: flex;
+  display: none;
   align-items: center;
   justify-content: center;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   position: relative;
   overflow: hidden;
+  margin-top: 12px;
+}
+
+#ai-chat-widget.is-minimized .chat-btn {
+  display: flex;
 }
 
 .chat-btn:hover {
@@ -1073,8 +1082,6 @@ height: auto;
   transform: scale(1.1);
 }
 
-
-
 .chat-window {
   width: 380px;
   height: 520px;
@@ -1085,16 +1092,15 @@ height: auto;
   flex-direction: column;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
   overflow: hidden;
-  margin-bottom: 16px;
   transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
   transform-origin: bottom right;
-  opacity: 0;
-  transform: scale(0.8) translateY(20px);
-}
-
-.chat-window:not(.hidden) {
   opacity: 1;
   transform: scale(1) translateY(0);
+}
+
+/* Minimized: collapse to just the toggle button */
+#ai-chat-widget.is-minimized .chat-window {
+  display: none;
 }
 
 .chat-window.fullscreen {
@@ -1122,7 +1128,7 @@ white-space: pre-wrap;
 
 
 .hidden {
-  display: none;
+  display: none !important;
 }
 
 .chat-header {
@@ -1415,12 +1421,10 @@ nav a[href*="#"] .icon {
 
 @media (max-width: 480px) {
   .chat-window:not(.fullscreen) {
-      width: calc(100vw - 48px);
-      height: calc(100vh - 120px);
-      right: 24px;
-      bottom: 88px;
+      width: calc(100vw - 32px);
+      height: 60vh;
   }
-  
+
   #ai-chat-widget {
       bottom: 16px;
       right: 16px;

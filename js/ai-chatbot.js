@@ -66,21 +66,31 @@ Do not include any explanations unless specifically asked.`;
 
 /***** Chatbot UI Integration *****/
 function initChatbot() {
+  const widget = document.getElementById("ai-chat-widget");
   const toggleBtn = document.getElementById("ai-chat-toggle");
   const chatWindow = document.getElementById("ai-chat-window");
-  const closeBtn = document.getElementById("ai-chat-close");
+  const minimizeBtn = document.getElementById("ai-chat-minimize");
   const sendBtn = document.getElementById("ai-chat-send");
   const inputField = document.getElementById("ai-chat-input");
   const messagesDiv = document.getElementById("ai-chat-messages");
   const expandBtn = document.getElementById("ai-chat-expand");
 
-  if (!toggleBtn || !chatWindow || !closeBtn || !sendBtn || !inputField || !messagesDiv || !expandBtn) {
+  if (!widget || !toggleBtn || !chatWindow || !minimizeBtn || !sendBtn || !inputField || !messagesDiv || !expandBtn) {
     setTimeout(initChatbot, 200);
     return;
   }
 
-  toggleBtn.addEventListener("click", () => chatWindow.classList.toggle("hidden"));
-  closeBtn.addEventListener("click", () => chatWindow.classList.add("hidden"));
+  // Restore from minimized state
+  toggleBtn.addEventListener("click", () => {
+    widget.classList.remove("is-minimized");
+  });
+
+  // Minimize: hide the chat, show the toggle button
+  minimizeBtn.addEventListener("click", () => {
+    chatWindow.classList.remove("fullscreen");
+    widget.classList.add("is-minimized");
+  });
+
   expandBtn.addEventListener("click", () => chatWindow.classList.toggle("fullscreen"));
 
   sendBtn.addEventListener("click", sendMessage);
