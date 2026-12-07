@@ -57,6 +57,18 @@ APIWrapper.parseResponse = {
 };
 
 APIWrapper.call = async function(source, key, params) {
+	// Local AI via Ollama
+	if(source === 'ollama') {
+		const response = await fetch('http://localhost:11434/v1/chat/completions', {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({ model: 'llama3.2', messages: [{ role: 'user', content: params.prompt }] })
+		});
+		const result = await response.json();
+		if('error' in result) throw new Error(result.error);
+		return result.choices[0].message.content;
+	}
+
 	// Handle special cases (non-standard APIs)
 	if(source === 'OpenVino') {
 		const url = 'http://localhost:5000/generate';

@@ -25,7 +25,7 @@ Do not include any explanations unless specifically asked.`;
     try {
       const secretStore = localStorage.getItem('api-keys');
       let apiKey = null;
-      if (window.preferredAIAPI !== 'OpenVino') {
+      if (window.preferredAIAPI !== 'OpenVino' && window.preferredAIAPI !== 'ollama') {
         apiKey = JSON.parse(secretStore)[window.preferredAIAPI];
       }
 

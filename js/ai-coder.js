@@ -8,6 +8,7 @@ aiConfig={
 		//"OpenVino":"OpenVino"
 	},
 	apis:{
+		"Local":"ollama",
 		"Google AI Studio":"google-ai-studio",
 		"OpenAI":"openai",
 		"Groq":"groq"
@@ -89,7 +90,11 @@ setAIAPI=function(api){
 	}
 	let statusMsg='';
 	const progressText = document.getElementById('ai-loading-progress-text');
-	if(api=='OpenVino'){
+	if(api=='ollama'){
+		progressText.style.color='green';
+		statusMsg="Using local AI";
+	}
+	else if(api=='OpenVino'){
 		progressText.style.color='green';
 		statusMsg="Local OpenVino API will be used for AI";
 	}
@@ -119,7 +124,7 @@ setAIAPI=function(api){
 initializeAIAPI = function(){
 	const preferredAIAPI = localStorage.getItem("preferredAIAPI");
 	if (preferredAIAPI) window.preferredAIAPI=preferredAIAPI;
-	else window.preferredAIAPI=null;
+	else { window.preferredAIAPI='ollama'; localStorage.setItem('preferredAIAPI','ollama'); }
 }
 initializeAIAPI();
 
@@ -185,7 +190,7 @@ async function queryAI(query,code,streaming=true){
 		try{
 			let secretStore=localStorage.getItem('api-keys');
 			let apiKey=null;
-			if(preferredAIAPI!='OpenVino') apiKey=JSON.parse(secretStore)[preferredAIAPI];
+			if(preferredAIAPI!='OpenVino' && preferredAIAPI!='ollama') apiKey=JSON.parse(secretStore)[preferredAIAPI];
 				
 		
 			
