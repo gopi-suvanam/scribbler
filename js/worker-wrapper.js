@@ -70,11 +70,11 @@ worker.evaluate= async function(code){
 	
 	const aiPrompt = /^\/\/>/i;
 	if( aiPrompt.test(code)){
-		 const aiReponse = await sandboxAI.query(code.replace(aiPrompt,""));
-		 
 		 const inputBlock=scrib.currBlock;
+		 const aiReponse = await sandboxAI.query(code.replace(aiPrompt,""));
+
 		 sandbox.markdownToCells(aiReponse.finalReply);
-		 
+
 		 scrib.getDom("input"+inputBlock).childNodes[0].CodeMirror.setValue('')
 		 
 		 //scrib.getDom("input"+inputBlock).childNodes[0].CodeMirror.setValue('')

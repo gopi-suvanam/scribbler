@@ -33,7 +33,13 @@ Do not include any explanations unless specifically asked.`;
         prompt: instructions + "\n" + prompt
       });
 
-      return response;
+      if(typeof response === 'string') return response;
+      // Collect streamed chunks
+      let text = '';
+      for await (const chunk of response) {
+        text += chunk?.choices?.[0]?.delta?.content || '';
+      }
+      return text;
     } catch (err) {
       throw new Error(err.message || "Failed to query AI API.");
     }

@@ -59,14 +59,43 @@ APIWrapper.parseResponse = {
 APIWrapper.call = async function(source, key, params) {
 	// Local AI via Ollama
 	if(source === 'ollama') {
+		// Auto-detect first available model (cached after first lookup)
+		if(!APIWrapper._ollamaModel) {
+			try {
+				const tagsResp = await fetch('http://localhost:11434/api/tags');
+				const tags = await tagsResp.json();
+				if(tags.models && tags.models.length > 0) APIWrapper._ollamaModel = tags.models[0].name;
+			} catch(e) { throw new Error('Local AI not reachable. Is Ollama running?'); }
+			if(!APIWrapper._ollamaModel) throw new Error('No models loaded in local AI.');
+		}
+		const model = APIWrapper._ollamaModel;
+
 		const response = await fetch('http://localhost:11434/v1/chat/completions', {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify({ model: 'llama3.2', messages: [{ role: 'user', content: params.prompt }] })
+			body: JSON.stringify({ model, stream: true, messages: [{ role: 'user', content: params.prompt }] })
 		});
-		const result = await response.json();
-		if('error' in result) throw new Error(result.error);
-		return result.choices[0].message.content;
+		if(!response.ok) throw new Error('Local AI error: ' + response.status);
+
+		async function* streamOllama() {
+			const reader = response.body.getReader();
+			const decoder = new TextDecoder();
+			let buffer = '';
+			while(true) {
+				const { done, value } = await reader.read();
+				if(done) break;
+				buffer += decoder.decode(value, { stream: true });
+				const lines = buffer.split('\n');
+				buffer = lines.pop();
+				for(const line of lines) {
+					if(!line.startsWith('data: ')) continue;
+					const data = line.slice(6).trim();
+					if(data === '[DONE]') return;
+					try { yield JSON.parse(data); } catch(e) {}
+				}
+			}
+		}
+		return streamOllama();
 	}
 
 	// Handle special cases (non-standard APIs)
