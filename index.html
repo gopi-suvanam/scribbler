@@ -37,15 +37,15 @@
 		<link rel="stylesheet" href="css/style.css">
 
 		<!-- Controllers and libs -->
-		<script src="js/libs.js"></script> <!-- libs for some functionality -->
-		<script src="js/controller.js"></script> <!-- Controls the UI -->
-		<script src="js/github.js"></script> <!-- Functions for pushing and pulling from/to Github -->
-		<script src="js/gitlab.js"></script> <!-- Functions for pushing and pulling from/to GitLab -->
-		<script src="js/local-storage.js"></script> <!-- Functions for storing and retreiving JSNBs in indexddb -->
-		<script src="js/modal.js"></script> <!-- Modal/popup handling -->
-		<script src="js/ai-coder.js"></script> <!-- Handling AI coding using WebLLM -->
-		<script src="js/marked.min.js"></script> <!-- Convert Markdown to HTML -->
-		<script src="js/api-wrapper.js"></script> <!-- Convert Markdown to HTML -->
+		<script defer src="js/libs.js"></script> <!-- libs for some functionality -->
+		<script defer src="js/controller.js"></script> <!-- Controls the UI -->
+		<script defer src="js/github.js"></script> <!-- Functions for pushing and pulling from/to Github -->
+		<script defer src="js/gitlab.js"></script> <!-- Functions for pushing and pulling from/to GitLab -->
+		<script defer src="js/local-storage.js"></script> <!-- Functions for storing and retreiving JSNBs in indexddb -->
+		<script defer src="js/modal.js"></script> <!-- Modal/popup handling -->
+		<script defer src="js/ai-coder.js"></script> <!-- Handling AI coding using WebLLM -->
+		<script defer src="js/marked.min.js"></script> <!-- Convert Markdown to HTML -->
+		<script defer src="js/api-wrapper.js"></script> <!-- Convert Markdown to HTML -->
 
 	
 	</head>
@@ -80,7 +80,11 @@
 	
   </body>
   <script>
-  	insitialize_page(); <!-- Load the keyboard shortcuts and initialization scripts -->
+  	// Deferred scripts finish executing before DOMContentLoaded fires, so
+  	// insitialize_page (defined in controller.js) exists by the time this runs.
+  	document.addEventListener('DOMContentLoaded', function () {
+  		insitialize_page(); // Load the keyboard shortcuts and initialization scripts
+  	});
   </script>
 
   <!-- Hide splash screen after delay -->
