@@ -13,6 +13,25 @@
 		<script>global=globalThis</script>
 		<title>Scribbler: Online JavaScript Compiler and Notebook</title>
 
+		<!-- Example notebook loads: hide the AI chat panel so it does not cover the demo. -->
+		<script>
+			window.scribblerExampleLoad = (function () {
+				var target = new URLSearchParams(window.location.search).get('jsnb');
+				if (!target) return false;
+				var t = target.trim();
+				if (/^(\.\/|\/)?examples\//.test(t)) return true;
+				try {
+					var u = new URL(t, window.location.href);
+					return u.hostname === 'examples.scribbler.live'
+						|| u.hostname === 'decentralized-intelligence.com'
+						|| u.hostname === 'www.decentralized-intelligence.com'
+						|| (u.hostname === window.location.hostname && /^\/examples\//.test(u.pathname));
+				} catch (e) {
+					return false;
+				}
+			})();
+		</script>
+
 		<!-- Styling using pico.css and custom css -->
 		<link rel="stylesheet" href="css/pico.min.css">
 		<link rel="stylesheet" href="css/style.css">
@@ -49,7 +68,14 @@
 	<html-component data="components/options-dialogue.html"></html-component>
 	<html-component data="components/local-files.html"></html-component>
 	<html-component data="components/share-notebook-dialogue.html"></html-component>
-	<html-component data="components/chatbot.html"></html-component>
+	<!-- AI chat panel is skipped on example notebook loads so it does not cover the demo. -->
+	<script>
+		if (!window.scribblerExampleLoad) {
+			var chatComponent = document.createElement('html-component');
+			chatComponent.setAttribute('data', 'components/chatbot.html');
+			document.currentScript.parentNode.insertBefore(chatComponent, document.currentScript);
+		}
+	</script>
 	
 	
   </body>
@@ -110,8 +136,14 @@
   <div style="display: none;">
     <object type="image/svg+xml" data="images/icons-sprite.svg"></object>
   </div>
-  <!-- Chatbot logic -->
-  <script src="js/ai-chatbot.js"></script>
+  <!-- Chatbot logic (not loaded on example notebook loads) -->
+  <script>
+  if (!window.scribblerExampleLoad) {
+    var chatScript = document.createElement('script');
+    chatScript.src = 'js/ai-chatbot.js';
+    document.body.appendChild(chatScript);
+  }
+  </script>
 
 
 
