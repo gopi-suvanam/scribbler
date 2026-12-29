@@ -28,7 +28,17 @@ load_jsnb=function(content){
 	// Set the description dynamically
 	const newDescription = nb.metadata.name+" - Notebook for experimenting in JavaScript. Contains editable code and output. Play with html and code using a simple interface - Scribbler.";
 	metaDescription.setAttribute("content", newDescription);
-      scrib.getDom("run_on_load").checked=run_on_load;
+      // The options dialog is a lazy component now, so this box may not exist yet
+      // when a notebook loads. Set it if present, and again once the dialog arrives.
+      const runOnLoadBox = scrib.getDom("run_on_load");
+      if (runOnLoadBox) {
+        runOnLoadBox.checked = run_on_load;
+      } else if (window.DynamicInclude) {
+        DynamicInclude.flush().then(() => {
+          const box = scrib.getDom("run_on_load");
+          if (box) box.checked = run_on_load;
+        });
+      }
      
 	
 
