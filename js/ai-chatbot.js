@@ -182,4 +182,12 @@ async function sendMessage() {
 }
 
 
-document.addEventListener("DOMContentLoaded", initChatbot);
+// Init now if the document is already parsed: this file is loaded from a script
+// tag that index.html inserts at runtime, and a dynamically inserted script does
+// not delay DOMContentLoaded, so a DOMContentLoaded listener registered here can
+// miss the event entirely and the widget then never binds its handlers.
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initChatbot);
+} else {
+  initChatbot();
+}
