@@ -13,27 +13,46 @@
 		<script>global=globalThis</script>
 		<title>Scribbler: Online JavaScript Compiler and Notebook</title>
 
+		<!-- Example notebook loads: hide the AI chat panel so it does not cover the demo. -->
+		<script>
+			window.scribblerExampleLoad = (function () {
+				var target = new URLSearchParams(window.location.search).get('jsnb');
+				if (!target) return false;
+				var t = target.trim();
+				if (/^(\.\/|\/)?examples\//.test(t)) return true;
+				try {
+					var u = new URL(t, window.location.href);
+					return u.hostname === 'examples.scribbler.live'
+						|| u.hostname === 'decentralized-intelligence.com'
+						|| u.hostname === 'www.decentralized-intelligence.com'
+						|| (u.hostname === window.location.hostname && /^\/examples\//.test(u.pathname));
+				} catch (e) {
+					return false;
+				}
+			})();
+		</script>
+
 		<!-- Styling using pico.css and custom css -->
 		<link rel="stylesheet" href="css/pico.min.css">
 		<link rel="stylesheet" href="css/style.css">
 
 		<!-- Controllers and libs -->
-		<script src="js/libs.js"></script> <!-- libs for some functionality -->
-		<script src="js/controller.js"></script> <!-- Controls the UI -->
-		<script src="js/github.js"></script> <!-- Functions for pushing and pulling from/to Github -->
-		<script src="js/gitlab.js"></script> <!-- Functions for pushing and pulling from/to GitLab -->
-		<script src="js/local-storage.js"></script> <!-- Functions for storing and retreiving JSNBs in indexddb -->
-		<script src="js/modal.js"></script> <!-- Modal/popup handling -->
-		<script src="js/ai-coder.js"></script> <!-- Handling AI coding using WebLLM -->
-		<script src="js/marked.min.js"></script> <!-- Convert Markdown to HTML -->
-		<script src="js/api-wrapper.js"></script> <!-- Convert Markdown to HTML -->
+		<script defer src="js/libs.js"></script> <!-- libs for some functionality -->
+		<script defer src="js/controller.js"></script> <!-- Controls the UI -->
+		<script defer src="js/github.js"></script> <!-- Functions for pushing and pulling from/to Github -->
+		<script defer src="js/gitlab.js"></script> <!-- Functions for pushing and pulling from/to GitLab -->
+		<script defer src="js/local-storage.js"></script> <!-- Functions for storing and retreiving JSNBs in indexddb -->
+		<script defer src="js/modal.js"></script> <!-- Modal/popup handling -->
+		<script defer src="js/ai-coder.js"></script> <!-- Handling AI coding using WebLLM -->
+		<script defer src="js/marked.min.js"></script> <!-- Convert Markdown to HTML -->
+		<script defer src="js/api-wrapper.js"></script> <!-- Convert Markdown to HTML -->
 
 	
 	</head>
   <body style="height:100%" >
 
  <div id="splash-screen">
-  <img src="images/brand_logo_2.gif" alt="Loading..." class="splash-gif">
+  <img src="images/brand_logo_2.webp" alt="Loading Scribbler..." class="splash-logo" width="480" height="419">
 </div>
 
 
@@ -49,12 +68,23 @@
 	<html-component data="components/options-dialogue.html"></html-component>
 	<html-component data="components/local-files.html"></html-component>
 	<html-component data="components/share-notebook-dialogue.html"></html-component>
-	<html-component data="components/chatbot.html"></html-component>
+	<!-- AI chat panel is skipped on example notebook loads so it does not cover the demo. -->
+	<script>
+		if (!window.scribblerExampleLoad) {
+			var chatComponent = document.createElement('html-component');
+			chatComponent.setAttribute('data', 'components/chatbot.html');
+			document.currentScript.parentNode.insertBefore(chatComponent, document.currentScript);
+		}
+	</script>
 	
 	
   </body>
   <script>
-  	insitialize_page(); <!-- Load the keyboard shortcuts and initialization scripts -->
+  	// Deferred scripts finish executing before DOMContentLoaded fires, so
+  	// insitialize_page (defined in controller.js) exists by the time this runs.
+  	document.addEventListener('DOMContentLoaded', function () {
+  		insitialize_page(); // Load the keyboard shortcuts and initialization scripts
+  	});
   </script>
 
   <!-- Hide splash screen after delay -->
@@ -110,8 +140,14 @@
   <div style="display: none;">
     <object type="image/svg+xml" data="images/icons-sprite.svg"></object>
   </div>
-  <!-- Chatbot logic -->
-  <script src="js/ai-chatbot.js"></script>
+  <!-- Chatbot logic (not loaded on example notebook loads) -->
+  <script>
+  if (!window.scribblerExampleLoad) {
+    var chatScript = document.createElement('script');
+    chatScript.src = 'js/ai-chatbot.js';
+    document.body.appendChild(chatScript);
+  }
+  </script>
 
 
 
