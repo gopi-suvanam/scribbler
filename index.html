@@ -63,16 +63,17 @@
 	<iframe id="sandbox" src="sandbox.html" sandbox="allow-scripts allow-downloads allow-top-navigation allow-popups allow-modals" style="width:100%;height:100%" ></iframe>
 	
 	<html-component data="components/footer.html"></html-component>
-    <html-component data="components/git-import-export.html"></html-component>
-	<html-component data="components/gitlab-import-export.html"></html-component>
-	<html-component data="components/options-dialogue.html"></html-component>
-	<html-component data="components/local-files.html"></html-component>
-	<html-component data="components/share-notebook-dialogue.html"></html-component>
+    <html-component lazy data="components/git-import-export.html"></html-component>
+	<html-component lazy data="components/gitlab-import-export.html"></html-component>
+	<html-component lazy data="components/options-dialogue.html"></html-component>
+	<html-component lazy data="components/local-files.html"></html-component>
+	<html-component lazy data="components/share-notebook-dialogue.html"></html-component>
 	<!-- AI chat panel is skipped on example notebook loads so it does not cover the demo. -->
 	<script>
 		if (!window.scribblerExampleLoad) {
 			var chatComponent = document.createElement('html-component');
 			chatComponent.setAttribute('data', 'components/chatbot.html');
+			chatComponent.setAttribute('lazy', '');
 			document.currentScript.parentNode.insertBefore(chatComponent, document.currentScript);
 		}
 	</script>

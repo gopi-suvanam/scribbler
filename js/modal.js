@@ -16,9 +16,20 @@ let visibleModal = null;
 // Toggle modal
 const toggleModal = event => {
   event.preventDefault();
-  const modal = document.getElementById(event.currentTarget.getAttribute('data-target'));
-  (typeof(modal) != 'undefined' && modal != null)
-    && isModalOpen(modal) ? closeModal(modal) : openModal(modal)
+  const targetId = event.currentTarget.getAttribute('data-target');
+  const modal = document.getElementById(targetId);
+  if (typeof(modal) == 'undefined' || modal == null) {
+    // The dialog component may still be queued for its lazy fetch: fetch now and
+    // open once it exists, so an early click behaves the same as a late one.
+    if (window.DynamicInclude && DynamicInclude.queue && DynamicInclude.queue.length) {
+      DynamicInclude.flush().then(() => {
+        const late = document.getElementById(targetId);
+        if (late) openModal(late);
+      });
+    }
+    return;
+  }
+  isModalOpen(modal) ? closeModal(modal) : openModal(modal);
 }
 
 // Is modal open
