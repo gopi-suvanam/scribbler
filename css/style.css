@@ -1020,13 +1020,13 @@ z-index: 9999;
 }
 
 /* Responsive GIF image */
-.splash-gif {
+.splash-logo {
 width: 30%;
 height: auto;
 }
 
 @media (max-width: 768px) {
-.splash-gif {
+.splash-logo {
   width: 80%;
 }
 }
