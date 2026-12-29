@@ -3,8 +3,8 @@ APIWrapper={};
 // API Provider Configurations
 APIWrapper.providers = {
 	'google-ai-studio': {
-		url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
-		model: 'gemini-2.5-flash',
+		url: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',
+		model: 'gemini-3.5-flash-lite',
 		authType: 'query', // API key in query parameter
 		requestFormat: 'google',
 		responseFormat: 'google'
