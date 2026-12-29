@@ -447,16 +447,51 @@ keyDown=function(e) {
 //This loads components dynamically
   class DynamicInclude extends HTMLElement {
 	connectedCallback() {
-	  const url = this.getAttribute('data');
-	  fetch(url)
+	  // A component marked lazy is a dialog: it is fetched after the page has
+	  // loaded and gone idle, not while the shell is still assembling.
+	  if (this.hasAttribute('lazy')) {
+		DynamicInclude.queue.push(this);
+		DynamicInclude.schedule();
+		return;
+	  }
+	  DynamicInclude.load(this);
+	}
+
+	static load(el) {
+	  const url = el.getAttribute('data');
+	  return fetch(url)
 		.then(response => response.text())
 		.then(content => {
-		  this.innerHTML = content;
+		  el.innerHTML = content;
+		  el.setAttribute('loaded', '');
 		});
 	}
+
+	// Fetch every queued dialog now. Returns a promise for the last one, so a
+	// click that arrives before the idle flush can wait for its dialog.
+	static flush() {
+	  const pending = DynamicInclude.queue.splice(0);
+	  return Promise.all(pending.map(el => DynamicInclude.load(el)));
+	}
+
+	static schedule() {
+	  if (DynamicInclude.scheduled) return;
+	  DynamicInclude.scheduled = true;
+	  const run = () => DynamicInclude.flush();
+	  const afterLoad = () => {
+		if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 1000 });
+		else setTimeout(run, 200);
+	  };
+	  if (document.readyState === 'complete') afterLoad();
+	  else window.addEventListener('load', afterLoad, { once: true });
+	}
   }
+  DynamicInclude.queue = [];
+  DynamicInclude.scheduled = false;
 
   customElements.define('html-component', DynamicInclude);
+  // modal.js needs the queue to fetch a dialog that is clicked before the idle flush
+  window.DynamicInclude = DynamicInclude;
 		  
 
 const DB_NAME = "ScribblerDB";
