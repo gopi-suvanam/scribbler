@@ -457,8 +457,8 @@ keyDown=function(e) {
 //This loads components dynamically
   class DynamicInclude extends HTMLElement {
 	connectedCallback() {
-	  // A component marked lazy is a dialog: it is fetched after the page has
-	  // loaded and gone idle, not while the shell is still assembling.
+	  // A component marked lazy is a dialog: it is fetched once the document is
+	  // parsed and the browser is idle, not while the shell is still assembling.
 	  if (this.hasAttribute('lazy')) {
 		DynamicInclude.queue.push(this);
 		DynamicInclude.schedule();
@@ -488,12 +488,19 @@ keyDown=function(e) {
 	  if (DynamicInclude.scheduled) return;
 	  DynamicInclude.scheduled = true;
 	  const run = () => DynamicInclude.flush();
-	  const afterLoad = () => {
+	  const afterIdle = () => {
 		if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 1000 });
 		else setTimeout(run, 200);
 	  };
-	  if (document.readyState === 'complete') afterLoad();
-	  else window.addEventListener('load', afterLoad, { once: true });
+	  // Wait for the document to be parsed, not for window.load. On a slow
+	  // connection load trails DOMContentLoaded by many seconds (14.6s on a
+	  // measured run), and the dialogs do not need the images or the sandbox
+	  // iframe to have finished.
+	  if (document.readyState === 'loading') {
+		document.addEventListener('DOMContentLoaded', afterIdle, { once: true });
+	  } else {
+		afterIdle();
+	  }
 	}
   }
   DynamicInclude.queue = [];
